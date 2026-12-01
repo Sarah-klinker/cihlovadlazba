@@ -15,16 +15,19 @@
   const closeBtn = lightbox.querySelector(".lightbox__close");
 
   let currentIndex = 0;
-  let lastFocus = null;
 
   function getCaption(index) {
     const group = images[index].closest(".gallery-group");
     return group?.querySelector(".gallery-group-title")?.textContent?.trim() ?? "";
   }
 
+  function fullSrc(img) {
+    return img.getAttribute("data-full") || img.currentSrc || img.src;
+  }
+
   function updateView() {
     const source = images[currentIndex];
-    imageEl.src = source.currentSrc || source.src;
+    imageEl.src = fullSrc(source);
     imageEl.alt = source.alt;
     captionEl.textContent = getCaption(currentIndex);
     counterEl.textContent = `${currentIndex + 1} / ${images.length}`;
@@ -33,23 +36,14 @@
   }
 
   function open(index) {
-    lastFocus = document.activeElement;
     currentIndex = index;
     updateView();
-    lightbox.hidden = false;
-    lightbox.setAttribute("aria-hidden", "false");
-    document.body.classList.add("lightbox-open");
+    if (!lightbox.open) lightbox.showModal();
     closeBtn.focus();
   }
 
   function close() {
-    lightbox.hidden = true;
-    lightbox.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("lightbox-open");
-    imageEl.removeAttribute("src");
-    if (lastFocus instanceof HTMLElement) {
-      lastFocus.focus();
-    }
+    if (lightbox.open) lightbox.close();
   }
 
   function showPrev() {
@@ -90,17 +84,22 @@
   nextBtn.addEventListener("click", showNext);
   closeBtn.addEventListener("click", close);
 
-  lightbox.addEventListener("click", (event) => {
-    if (event.target === lightbox) {
-      close();
-    }
+  lightbox.addEventListener("close", () => {
+    imageEl.removeAttribute("src");
   });
 
-  document.addEventListener("keydown", (event) => {
-    if (lightbox.hidden) return;
+  lightbox.addEventListener("click", (event) => {
+    if (event.target === lightbox) close();
+  });
 
-    if (event.key === "Escape") close();
-    if (event.key === "ArrowLeft") showPrev();
-    if (event.key === "ArrowRight") showNext();
+  lightbox.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      showPrev();
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      showNext();
+    }
   });
 })();
