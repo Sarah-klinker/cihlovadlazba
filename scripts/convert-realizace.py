@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+import runpy
 import unicodedata
 from pathlib import Path
 
@@ -107,6 +108,7 @@ def main() -> None:
     )
     total_kb = sum(item["bytes"] for item in manifest) // 1024
     print(f"\nConverted {len(manifest)} images, total {total_kb} KB")
+    runpy.run_path(str(Path(__file__).with_name("make-responsive-variants.py")), run_name="__main__")
 
 
 if __name__ == "__main__":

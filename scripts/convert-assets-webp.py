@@ -16,7 +16,6 @@ JOBS: list[tuple[str, int | None]] = [
     ("ikony/ikona_remeslna_vyroba.png", 128),
     ("ikony/ikona_poradenstvi.png", 128),
     ("ikony/ikona_dostupnost.png", 128),
-    ("formaty/sestiuhelnik.png", 88),
     ("logo-klinkercentrum.png", 300),
 ]
 
